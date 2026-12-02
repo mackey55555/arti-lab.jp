@@ -8,7 +8,7 @@ import ProductHeader from "@/components/product/ProductHeader";
 import { BENCHBOOK_LINKS, CONTACT_EMAIL } from "./links";
 
 const description =
-  "バスケットボールのベンチで控えのスコアをつけるiPhoneアプリ。タップするだけで記録でき、試合後すぐにスコアシートを共有できます。";
+  "バスケットボールのベンチで控えのスコアをつけるiPhone・iPadアプリ。タップするだけで記録でき、試合後すぐにスコアシートを共有できます。";
 
 export const metadata: Metadata = {
   title: "Benchbook — バスケの控えスコアアプリ | Arti",
@@ -53,7 +53,7 @@ const FEATURES = [
   },
   {
     title: "電波がなくても使える",
-    body: "記録はすべてiPhoneの中に保存します。体育館で電波が弱くても止まりません。アカウント登録は不要で、広告もありません。",
+    body: "記録はすべて端末の中に保存します。体育館で電波が弱くても止まりません。アカウント登録は不要で、広告もありません。",
   },
 ];
 
@@ -103,7 +103,7 @@ export default function BenchbookPage() {
                     App Store で近日公開
                   </span>
                 )}
-                <p className="mt-3 text-xs text-sumi/70">iPhone 用・無料</p>
+                <p className="mt-3 text-xs text-sumi/70">iPhone・iPad 用・無料（チームプランは有料）</p>
               </div>
             </div>
             <Image
@@ -160,10 +160,41 @@ export default function BenchbookPage() {
           </p>
         </SectionShell>
 
+        {/* Pricing */}
+        <SectionShell
+          id="pricing"
+          code="B3"
+          label="Pricing"
+          title="料金"
+          className="py-16 sm:py-24"
+        >
+          <Reveal className="max-w-2xl">
+            <dl className="divide-y divide-aitetsu/15 border-y border-aitetsu/15">
+              <div className="py-6">
+                <dt className="text-lg font-medium tracking-wide text-aitetsu">無料</dt>
+                <dd className="mt-2 text-[0.95rem] leading-[1.9] text-sumi/90">
+                  1台で記録して、試合ごとのスコアシートを共有する使い方は、ずっと無料です。アカウント登録も要りません。
+                </dd>
+              </div>
+              <div className="py-6">
+                <dt className="text-lg font-medium tracking-wide text-aitetsu">
+                  チームプラン　月額980円 / 年額9,800円（1チーム・税込）
+                </dt>
+                <dd className="mt-2 text-[0.95rem] leading-[1.9] text-sumi/90">
+                  メンバー全員で、同じ記録と成績を見られます。だれかが記録した試合が全員のアプリに届き、シーズンを通した分析や選手ごとのページが使えます。料金を払うのはチームの運営者だけで、メンバーは何人でも無料で参加できます。2〜5チームをまとめた契約もあります。
+                </dd>
+              </div>
+            </dl>
+            <p className="mt-6 text-xs leading-[1.9] text-sumi/70">
+              チームプランはアプリの中で契約します。契約は自動で更新され、解約は端末の「設定」の「サブスクリプション」から行えます。
+            </p>
+          </Reveal>
+        </SectionShell>
+
         {/* Support */}
         <SectionShell
           id="support"
-          code="B3"
+          code="B4"
           label="Support"
           title="サポート"
           className="pt-16 pb-24 sm:pt-24 sm:pb-32"
