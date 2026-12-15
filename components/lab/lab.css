@@ -1,0 +1,164 @@
+/* /lab/transitions 専用のスタイル。本番ページには読み込まれない。
+   構造: main.lab-{stack|curl|tear|static} > .lab-sheet > [.lab-paper > .lab-content] + .lab-zone */
+
+/* 1枚の方眼紙。body::before と同じ見た目(生成り / 24px 方眼 / 藍鉄 4.5%)だが、紙と一緒に動く。 */
+.lab-paper {
+  position: relative;
+  background-color: var(--color-nama);
+  background-image:
+    linear-gradient(to right, rgba(84, 84, 114, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(84, 84, 114, 0.045) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* 図面番号風の表記(右下)。右下のパターン切替UIと重ならないよう、その高さぶん上に置く */
+.lab-paper-code {
+  position: absolute;
+  right: 1.75rem;
+  bottom: 4.25rem;
+  z-index: 15;
+  font-family: var(--font-montserrat);
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  color: color-mix(in srgb, var(--color-aitetsu) 60%, transparent);
+  pointer-events: none;
+}
+@media (min-width: 640px) {
+  .lab-paper-code {
+    right: 2.5rem;
+    bottom: 4.75rem;
+  }
+}
+
+.lab-zone,
+.lab-hold-zone {
+  display: none;
+}
+
+/* パターンA「重なる」 ------------------------------------------------------ */
+.lab-stack .lab-sheet,
+.lab-stack .lab-hold,
+.lab-tear .lab-hold {
+  display: contents; /* A: 紙の sticky を main 全体に効かせる / C: 包みは使わない */
+}
+.lab-stack .lab-sheet:not(:last-child) > .lab-hold > .lab-paper {
+  position: sticky;
+  top: var(--lab-sticky-top, 0px);
+}
+.lab-stack .lab-paper {
+  transform-origin: 50% var(--lab-origin-y, 50%);
+  transform: scale(calc(1 - 0.02 * var(--lab-cover, 0)));
+}
+/* 重なる紙の上端の影: 紙1枚分の厚み */
+.lab-stack .lab-sheet + .lab-sheet > .lab-hold > .lab-paper {
+  box-shadow:
+    0 -1px 0 rgba(84, 84, 114, 0.1),
+    0 -6px 14px -6px rgba(38, 36, 31, 0.22);
+}
+/* 重なられた紙を暗くするオーバーレイ(最大 8%) */
+.lab-stack .lab-paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: var(--color-sumi);
+  opacity: calc(0.08 * var(--lab-cover, 0));
+  pointer-events: none;
+}
+
+/* パターンB「めくれる」・C「破れる」(WebGL) ------------------------------- */
+.lab-curl .lab-sheet,
+.lab-tear .lab-sheet {
+  position: relative;
+}
+/* 次の紙を、前の紙の下に潜らせる(C: 画面1枚ぶん / B: さらに区間ぶん。下の B の説明を参照) */
+.lab-tear .lab-sheet + .lab-sheet {
+  margin-top: calc(-1 * var(--lab-vh, 100vh));
+}
+.lab-curl .lab-sheet + .lab-sheet {
+  margin-top: calc(-1 * (var(--lab-vh, 100vh) + var(--lab-zone, 60vh)));
+}
+.lab-curl .lab-paper,
+.lab-tear .lab-paper {
+  min-height: var(--lab-vh, 100vh);
+}
+.lab-tear .lab-sheet:not(:last-child) > .lab-hold > .lab-paper {
+  position: sticky;
+  top: var(--lab-sticky-top, 0px);
+}
+/* B は次の紙を、前の紙がめくれている間ずっと画面上端に静止させる。JS で位置を補正すると
+   スクロールと1フレームずれて震えるので、sticky の入れ子だけで止める:
+   - .lab-hold(紙 + 区間ぶんの余白)の中で紙を top: 0 の sticky にする → 入ってくる区間の間、紙は上端で止まる
+   - .lab-hold 自体を sheet の中で sticky にする → 出ていく区間の間、紙は下端を画面下端に揃えて止まる */
+.lab-curl .lab-sheet + .lab-sheet .lab-hold-zone {
+  display: block;
+  height: var(--lab-zone, 60vh);
+}
+.lab-curl .lab-sheet + .lab-sheet .lab-paper {
+  position: sticky;
+  top: 0;
+}
+.lab-curl .lab-sheet:not(:last-child) > .lab-hold {
+  position: sticky;
+  top: var(--lab-sticky-top, 0px);
+}
+.lab-curl .lab-sheet + .lab-sheet:not(:last-child) > .lab-hold {
+  top: calc(var(--lab-sticky-top, 0px) - var(--lab-zone, 60vh));
+}
+/* 境目の区間: 前の紙が止まったまま変形する間のスクロール量 */
+.lab-curl .lab-sheet:not(:last-child) > .lab-zone,
+.lab-tear .lab-sheet:not(:last-child) > .lab-zone {
+  display: block;
+  height: var(--lab-zone, 60vh);
+}
+/* C: 中身はフェードで出し入れする。B は中身ごと紙を切り取るのでフェードしない */
+.lab-tear .lab-content {
+  opacity: calc(var(--lab-in, 1) * var(--lab-out, 1));
+}
+/* 区間に入った前の紙: C は DOM の紙を透明にして WebGL の紙に任せる。中身は触れないようにする */
+.lab-tear .lab-sheet.is-lifting > .lab-hold > .lab-paper {
+  background: none;
+}
+.lab-sheet.is-lifting .lab-content {
+  pointer-events: none;
+}
+.lab-sheet.is-gone {
+  visibility: hidden;
+}
+.lab-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* 動きを減らす設定のときは演出を一切出さず、普通の縦スクロールにする */
+@media (prefers-reduced-motion: reduce) {
+  .lab-sheet {
+    margin-top: 0 !important;
+    visibility: visible !important;
+  }
+  .lab-paper {
+    position: relative !important;
+    top: auto !important;
+    min-height: 0 !important;
+    transform: none !important;
+    clip-path: none !important;
+    box-shadow: none !important;
+  }
+  .lab-hold {
+    position: relative !important;
+    top: auto !important;
+  }
+  .lab-paper::after,
+  .lab-zone,
+  .lab-hold-zone,
+  .lab-canvas {
+    display: none !important;
+  }
+  .lab-content {
+    opacity: 1 !important;
+  }
+}
