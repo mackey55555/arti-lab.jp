@@ -12,7 +12,7 @@ import { watchPaperLayout } from "./layout";
  *   中身(テキスト・リンク・フォーム)は常に DOM のまま。
  *
  * 重なり順(C): 前の紙(中身) > WebGL canvas > 次の紙。B は canvas を前の紙より手前に置く(curl.ts)。
- * sheet の z-index は上から順に大きくする。
+ * sheet の z-index は上から順に大きくする(TransitionsLab の HTML 側で指定)。
  */
 
 /** 前の紙の中身が消えきる位置(区間に対する比率)。「0.3 秒相当」で素早く消す */
@@ -33,7 +33,6 @@ export function sheetProgress(prev: HTMLElement, _next: HTMLElement, vh: number)
 
 export function setupSheets(main: HTMLElement, sheets: HTMLElement[]) {
   const papers = sheets.map((s) => s.querySelector<HTMLElement>(".lab-paper")!);
-  sheets.forEach((s, i) => (s.style.zIndex = String(sheetZ(i, sheets.length))));
   const stopLayout = watchPaperLayout(papers, (vh) => {
     main.style.setProperty("--lab-vh", `${vh}px`);
     main.style.setProperty("--lab-zone", `${Math.round(ZONE_RATIO * vh)}px`);
@@ -43,7 +42,6 @@ export function setupSheets(main: HTMLElement, sheets: HTMLElement[]) {
     main.style.removeProperty("--lab-vh");
     main.style.removeProperty("--lab-zone");
     sheets.forEach((s) => {
-      s.style.zIndex = "";
       s.style.removeProperty("--lab-in");
       s.style.removeProperty("--lab-out");
       s.classList.remove("is-lifting", "is-gone");
