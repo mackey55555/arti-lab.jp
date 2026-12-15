@@ -34,6 +34,9 @@ export default function WebGLTransition({
       pattern === "curl"
         ? createCurlRenderer(stage, sheets, canvas)
         : createTearRenderer(stage, sheets, canvas);
+    // シェーダの組み立てと頂点の転送を先に済ませる(canvas は非表示のまま)。
+    // しないと最初にめくれる瞬間にまとめて走り、1フレーム大きく止まる
+    stage.render();
     const engine = startProgressEngine(sheets, renderer);
     // 画面サイズが変わったら、進行度が同じでも描き直す
     stage.onResize(() => engine.refresh());

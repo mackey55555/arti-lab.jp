@@ -34,6 +34,11 @@
 .lab-hold-zone {
   display: none;
 }
+/* 紙を切り取るための包み。B 以外では何もしない */
+.lab-clip,
+.lab-face {
+  display: contents;
+}
 
 /* パターンA「重なる」 ------------------------------------------------------ */
 .lab-stack .lab-sheet,
@@ -105,6 +110,37 @@
 .lab-curl .lab-sheet + .lab-sheet:not(:last-child) > .lab-hold {
   top: calc(var(--lab-sticky-top, 0px) - var(--lab-zone, 60vh));
 }
+/* B の紙の切り取り。めくれ線の向きは一定なので、紙の中身(.lab-face)を斜めの枠(.lab-clip)に入れ、
+   枠を平行移動させて切り取る(curl.ts)。clip-path と違って紙の描き直しが起きず、合成だけで済む。
+   紙の背景も .lab-face 側に持たせて一緒に切り取る */
+.lab-curl .lab-paper {
+  display: flex;
+  flex-direction: column;
+  background: none;
+  overflow: hidden;
+  overflow: clip; /* 斜めの枠のはみ出しで横スクロールが出ないように */
+}
+.lab-curl .lab-clip {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  overflow: hidden;
+  overflow: clip;
+}
+.lab-curl .lab-face {
+  display: block;
+  flex: 1 0 auto;
+  transform-origin: 0 0;
+  background-color: var(--color-nama);
+  background-image:
+    linear-gradient(to right, rgba(84, 84, 114, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(84, 84, 114, 0.045) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.lab-curl .is-lifting .lab-clip,
+.lab-curl .is-lifting .lab-face {
+  will-change: transform;
+}
 /* 境目の区間: 前の紙が止まったまま変形する間のスクロール量 */
 .lab-curl .lab-sheet:not(:last-child) > .lab-zone,
 .lab-tear .lab-sheet:not(:last-child) > .lab-zone {
@@ -127,9 +163,10 @@
 }
 .lab-canvas {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
-  height: 100%;
+  height: 100%; /* JS で「固定した画面の高さ」(viewport.ts)に置き換える */
   pointer-events: none;
   visibility: hidden;
 }
@@ -146,6 +183,7 @@
     min-height: 0 !important;
     transform: none !important;
     clip-path: none !important;
+    overflow: visible !important;
     box-shadow: none !important;
   }
   .lab-hold {
@@ -160,5 +198,11 @@
   }
   .lab-content {
     opacity: 1 !important;
+  }
+  .lab-clip,
+  .lab-face {
+    transform: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
   }
 }

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { viewportHeight } from "../viewport";
 
 /**
  * 全画面に固定した透明な WebGL canvas 1枚と、ピクセル座標で扱えるカメラ。
@@ -42,12 +43,18 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
     },
   };
 
+  let dpr = 0;
   function resize() {
     const w = window.innerWidth;
-    const h = window.innerHeight;
+    // スマホはアドレスバーの出入りで高さが変わっても作り直さない(viewport.ts)
+    const h = viewportHeight();
+    const ratio = Math.min(window.devicePixelRatio, 2);
+    if (w === stage.width && h === stage.height && ratio === dpr) return;
     stage.width = w;
     stage.height = h;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    dpr = ratio;
+    canvas.style.height = `${h}px`;
+    renderer.setPixelRatio(ratio);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     // z = 0 の平面がちょうど画面いっぱい(1px = 1単位)になる距離に置く
