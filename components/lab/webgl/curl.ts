@@ -10,7 +10,7 @@ import { PAPER_GLSL, type Stage } from "./stage";
  * 巻き取り線(右下の角からの距離 L)が進行度に比例して左上へ進み、最後は紙全体が画面外へ出る。
  *
  * 中身(テキスト)をめくれと一緒に動かすため、役割を分ける:
- * - まだ平らな部分 = DOM の紙(背景 + 中身)をそのまま使い、巻き取り線で clip-path して切り取る
+ * - まだ平らな部分 = DOM の紙(背景 + 中身)をそのまま使い、巻き取り線で切り取る(clipPaper)
  * - めくれ上がった部分(円筒 + 裏返った部分)と影 = WebGL。canvas は前の紙より手前に置く
  * 裏返った部分は紙の裏なので中身は描かない。次の紙は動かさず、すでにそこにあるものがめくれた跡から見えてくる。
  */
@@ -149,41 +149,46 @@ export function createCurlRenderer(
   const progress = new Map<number, number>();
   const paperOf = (i: number) => sheets[i].querySelector<HTMLElement>(".lab-paper")!;
 
-  /** 前の紙の DOM を、巻き取り線より平らな側(u >= L)だけ残して切り取る */
+  /**
+   * 前の紙の DOM を、巻き取り線より平らな側(u >= L)だけ残して切り取る。
+   * .lab-clip(overflow: clip の大きな四角)を回転させて1辺を巻き取り線に重ね、
+   * 中の .lab-face には逆の変形をかけて元の位置に戻す。変えるのは transform だけなので、紙は描き直されない。
+   */
+  const N = { x: DIR.x, y: -DIR.y }; // めくれる向きを画面座標(y 下向き)にしたもの。残す側を向く
+  const THETA = Math.atan2(-N.x, N.y); // 枠の +y 軸を N に向ける回転
+  const T = { x: Math.cos(THETA), y: Math.sin(THETA) }; // 巻き取り線に沿う向き
   const clipPaper = (paper: HTMLElement, L: number) => {
+    const clip = paper.querySelector<HTMLElement>(".lab-clip")!;
+    const face = paper.querySelector<HTMLElement>(".lab-face")!;
     const r = paper.getBoundingClientRect();
     const W = uniforms.uSize.value.x;
     const H = uniforms.uSize.value.y;
-    // 角からめくる向きへの距離 - L(紙の座標は y 上向きなので画面の y を反転)
-    const f = (x: number, y: number) => (x - W) * DIR.x + (H - y) * DIR.y - L;
-    const box: [number, number][] = [
-      [r.left, r.top],
-      [r.right, r.top],
-      [r.right, r.bottom],
-      [r.left, r.bottom],
-    ];
-    const out: [number, number][] = [];
-    for (let k = 0; k < box.length; k++) {
-      const a = box[k];
-      const b = box[(k + 1) % box.length];
-      const fa = f(a[0], a[1]);
-      const fb = f(b[0], b[1]);
-      if (fa >= 0) out.push(a);
-      if (fa >= 0 !== fb >= 0) {
-        const s = fa / (fa - fb);
-        out.push([a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s]);
-      }
+    // 枠は紙の四方に B ずつ広げる(どの向きに回しても紙の残す側を覆える大きさ)。レイアウトは変えない
+    const B = Math.ceil(Math.hypot(r.width, r.height)) + 8;
+    if (clip.dataset.pad !== String(B)) {
+      clip.dataset.pad = String(B);
+      clip.style.padding = `${B}px`;
+      clip.style.margin = `${-B}px`;
+      clip.style.transformOrigin = `${B}px ${B}px`;
     }
-    paper.style.clipPath = out.length
-      ? `polygon(${out.map(([x, y]) => `${(x - r.left).toFixed(1)}px ${(y - r.top).toFixed(1)}px`).join(",")})`
-      : "polygon(0 0, 0 0, 0 0)";
+    // 巻き取り線: N·P = c(P は紙の左上を原点にした座標)
+    const c = L + N.x * (W - r.left) + N.y * (H - r.top);
+    const along = T.x * (r.width / 2) + T.y * (r.height / 2) - r.width / 2;
+    const qx = N.x * (c + B) + T.x * along;
+    const qy = N.y * (c + B) + T.y * along;
+    clip.style.transform = `translate(${qx.toFixed(2)}px, ${qy.toFixed(2)}px) rotate(${THETA}rad)`;
+    face.style.transform = `rotate(${-THETA}rad) translate(${(-qx).toFixed(2)}px, ${(-qy).toFixed(2)}px)`;
+  };
+  const unclipPaper = (paper: HTMLElement) => {
+    paper.querySelector<HTMLElement>(".lab-clip")!.style.transform = "";
+    paper.querySelector<HTMLElement>(".lab-face")!.style.transform = "";
   };
 
   const applyState = (b: Boundary) => {
     const p = clamp01(b.progress);
     b.prev.classList.toggle("is-lifting", p > 0);
     b.prev.classList.toggle("is-gone", p >= 1);
-    if (p <= 0 || p >= 1) paperOf(b.index).style.clipPath = "";
+    if (p <= 0 || p >= 1) unclipPaper(paperOf(b.index));
   };
 
   return {
@@ -219,7 +224,12 @@ export function createCurlRenderer(
       stage.render();
     },
     destroy() {
-      sheets.forEach((_, i) => (paperOf(i).style.clipPath = ""));
+      sheets.forEach((_, i) => {
+        const clip = paperOf(i).querySelector<HTMLElement>(".lab-clip")!;
+        unclipPaper(paperOf(i));
+        clip.style.padding = clip.style.margin = clip.style.transformOrigin = "";
+        delete clip.dataset.pad;
+      });
       stage.scene.remove(shadow, paper);
       geometry.dispose();
       material.dispose();

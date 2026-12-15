@@ -7,6 +7,7 @@ import PatternSwitcher from "./PatternSwitcher";
 import { PATTERNS, type Pattern } from "./patterns";
 import { startProgressEngine } from "./progress";
 import { createStackRenderer } from "./renderers/stack";
+import { viewportHeight } from "./viewport";
 
 // WebGL(three)はクライアントでだけ読み込む。stack のときは読み込まれない
 const WebGLTransition = dynamic(() => import("./WebGLTransition"), { ssr: false });
@@ -86,7 +87,7 @@ export default function TransitionsLab({
       if (i < 0) return null;
       return i === 0
         ? 0
-        : Math.round(sheets[i - 1].getBoundingClientRect().bottom + window.scrollY - window.innerHeight);
+        : Math.round(sheets[i - 1].getBoundingClientRect().bottom + window.scrollY - viewportHeight());
     };
     // 他のページから /#contact などで来たとき: ブラウザの素のジャンプは紙の途中に止まるので置き直す
     const initial = decodeURIComponent(location.hash.slice(1));
@@ -125,11 +126,15 @@ export default function TransitionsLab({
           >
             <div className="lab-hold">
               <div className="lab-paper">
-                <div className="lab-content">
-                  {p.node}
-                  <span aria-hidden className="lab-paper-code">
-                    §{p.code}&nbsp;/&nbsp;{p.label}
-                  </span>
+                <div className="lab-clip">
+                  <div className="lab-face">
+                    <div className="lab-content">
+                      {p.node}
+                      <span aria-hidden className="lab-paper-code">
+                        §{p.code}&nbsp;/&nbsp;{p.label}
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </div>
               <div aria-hidden className="lab-hold-zone" />

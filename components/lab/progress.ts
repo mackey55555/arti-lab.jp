@@ -1,3 +1,5 @@
+import { viewportHeight } from "./viewport";
+
 /**
  * セクション境目の進行度(0〜1)を計算して、パターンごとの描画関数に渡すエンジン。
  *
@@ -9,6 +11,7 @@
 
 /** 境目の区間の長さ(画面の高さに対する比率) */
 export const ZONE_RATIO = 0.6;
+
 
 export type Boundary = {
   /** 境目の番号。papers[index] → papers[index + 1] の切り替え */
@@ -41,7 +44,7 @@ export function startProgressEngine(papers: HTMLElement[], renderer: Renderer) {
 
   const compute = () => {
     raf = 0;
-    const vh = window.innerHeight;
+    const vh = viewportHeight();
     const measure = renderer.computeProgress ?? defaultProgress;
     const minVisible = visible.size ? Math.min(...visible) : -1;
     const maxVisible = visible.size ? Math.max(...visible) : -1;

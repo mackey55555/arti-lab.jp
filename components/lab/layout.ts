@@ -1,3 +1,5 @@
+import { viewportHeight } from "./viewport";
+
 /**
  * 紙(.lab-paper)の sticky の止まる位置を計算する。
  * top = min(0, 画面の高さ - 紙の高さ) にすると、画面より背の高い紙は
@@ -8,7 +10,7 @@ export function watchPaperLayout(
   onLayout?: (viewportHeight: number) => void,
 ) {
   const layout = () => {
-    const vh = window.innerHeight;
+    const vh = viewportHeight();
     onLayout?.(vh);
     for (const p of papers) {
       const top = Math.min(0, vh - p.offsetHeight);
