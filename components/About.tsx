@@ -11,13 +11,13 @@ export default function About() {
   return (
     <SectionShell
       id="about"
-      no="01"
-      code="01"
+      no="04"
+      code="04"
       label="About"
-      title="ARTI という屋号のこと"
+      title="Arti について"
       watermark="ARTIGIANO"
       watermarkSide="left"
-      className="pt-24 pb-20 sm:pt-40 sm:pb-28"
+      className="pt-16 pb-20 sm:pt-28 sm:pb-28"
     >
       <Reveal
         as="div"

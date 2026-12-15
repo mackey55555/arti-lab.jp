@@ -28,13 +28,13 @@ export default function Services() {
   return (
     <SectionShell
       id="services"
-      no="02"
-      code="02"
+      no="01"
+      code="01"
       label="Services"
-      title="できること"
+      title="ご相談いただけること"
       watermark="OFFICINA"
       watermarkSide="right"
-      className="pt-16 pb-16 sm:pt-28 sm:pb-20"
+      className="pt-24 pb-16 sm:pt-40 sm:pb-24"
     >
       <ul className="border-t border-aitetsu/15">
         {SERVICES.map((s, i) => (

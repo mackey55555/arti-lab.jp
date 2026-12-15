@@ -1,8 +1,6 @@
 import Reveal from "./Reveal";
 import SectionShell from "./SectionShell";
 
-const GILDA_INSTAGRAM_URL = "https://www.instagram.com/gilda.okayama/";
-
 const ITEMS = [
   {
     name: "TechGuild",
@@ -10,22 +8,16 @@ const ITEMS = [
     href: "https://techguild.jp",
     cta: "techguild.jp",
   },
-  {
-    name: "gilda",
-    body: "岡山でバーを共同経営しています。gilda はイタリア語で「ギルド」。技術の話も、そうでない話も。",
-    href: GILDA_INSTAGRAM_URL,
-    cta: "Instagram",
-  },
 ];
 
-export default function Community() {
+export default function Products() {
   return (
     <SectionShell
-      id="community"
-      no="04"
-      code="04"
-      label="Community & Bar"
-      title="コミュニティとバー"
+      id="products"
+      no="05"
+      code="05"
+      label="Products"
+      title="自社プロダクトとコミュニティ"
       watermark="GILDA"
       watermarkSide="right"
       className="pt-16 pb-20 sm:pt-28 sm:pb-28"

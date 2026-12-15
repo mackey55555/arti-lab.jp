@@ -7,9 +7,10 @@ export default function Contact() {
   return (
     <SectionShell
       id="contact"
-      code="05"
+      no="06"
+      code="06"
       label="Contact"
-      title="お問い合わせ"
+      title="ご相談・お問い合わせ"
       className="pt-16 pb-24 sm:pt-24 sm:pb-32"
     >
       <Reveal className="max-w-xl">
