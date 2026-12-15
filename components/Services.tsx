@@ -56,7 +56,7 @@ export default function Services() {
             className="border-b border-aitetsu/15 py-6 sm:py-7"
           >
             <div className="flex gap-5 sm:gap-7">
-              <span className="font-montserrat text-sm font-semibold tracking-wider text-shu">
+              <span className="w-6 shrink-0 font-montserrat text-sm font-semibold tracking-wider text-shu">
                 {s.no}
               </span>
               <div>
