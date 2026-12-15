@@ -4,10 +4,10 @@ import { useEffect, useState } from "react";
 import { Lockup } from "./Logo";
 
 const NAV = [
-  { href: "#about", label: "About" },
   { href: "#services", label: "Services" },
-  { href: "#skills", label: "Skills" },
-  { href: "#community", label: "Community" },
+  { href: "#works", label: "Works" },
+  { href: "#process", label: "Process" },
+  { href: "#about", label: "About" },
   { href: "#contact", label: "Contact" },
 ];
 
@@ -52,6 +52,14 @@ export default function Header() {
             ))}
           </ul>
         </nav>
+
+        {/* モバイル: ナビの代わりに相談ボタンだけを常設 */}
+        <a
+          href="#contact"
+          className="inline-flex items-center justify-center rounded-sm bg-shu px-4 py-2 text-xs font-medium tracking-wide text-nama shadow-sm transition-colors duration-200 hover:bg-[#a8481b] md:hidden"
+        >
+          ご相談
+        </a>
       </div>
     </header>
   );

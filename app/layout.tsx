@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Montserrat, Noto_Sans_JP } from "next/font/google";
+import { SITE } from "@/lib/site";
 import "./globals.css";
 
 const montserrat = Montserrat({
@@ -16,41 +17,82 @@ const notoSansJP = Noto_Sans_JP({
   display: "swap",
 });
 
+const title = "Arti｜岡山のシステム開発・アプリ開発 — 要件定義から運用まで";
 const description =
-  "要件定義から設計、実装、運用まで。岡山を拠点に、Webとモバイルを一人で作り切るエンジニアです。";
+  "岡山の受託開発 Arti。業務システム・Webシステム・モバイルアプリ・LINEミニアプリの開発を、要件定義から設計・開発・データ移行・運用保守まで一貫してお引き受けします。初回のご相談は無料です。";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://arti-lab.jp"),
-  title: "Arti | 槇原瑛 — フルスタックエンジニア / PM(岡山)",
+  metadataBase: new URL(SITE.url),
+  title,
   description,
   keywords: [
+    "岡山 システム開発",
+    "岡山 アプリ開発",
+    "岡山 受託開発",
+    "業務システム開発",
+    "システムリプレイス",
+    "データ移行",
+    "要件定義",
+    "LINEミニアプリ",
     "Arti",
     "槇原瑛",
-    "Akira Makihara",
-    "フリーランスエンジニア",
-    "フルスタックエンジニア",
-    "PM",
-    "岡山",
-    "Next.js",
-    "Laravel",
-    "アプリ開発",
   ],
-  authors: [{ name: "Akira Makihara" }],
-  creator: "Akira Makihara",
+  authors: [{ name: SITE.representativeEn }],
+  creator: SITE.name,
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "ja_JP",
-    url: "https://arti-lab.jp",
-    siteName: "Arti",
-    title: "Arti | 槇原瑛 — フルスタックエンジニア / PM(岡山)",
+    url: SITE.url,
+    siteName: SITE.name,
+    title,
     description,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Arti | 槇原瑛 — フルスタックエンジニア / PM(岡山)",
+    title,
     description,
   },
+};
+
+// 構造化データ(JSON-LD)。事業者情報は lib/site.ts から組み立てる。
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "@id": `${SITE.url}/#organization`,
+  name: SITE.name,
+  alternateName: SITE.nameKana,
+  url: SITE.url,
+  email: SITE.email,
+  description,
+  logo: `${SITE.url}/logo-lockup.png`,
+  image: `${SITE.url}/logo-lockup.png`,
+  address: {
+    "@type": "PostalAddress",
+    addressRegion: SITE.region,
+    addressLocality: SITE.locality.replace(SITE.region, ""),
+    addressCountry: "JP",
+  },
+  areaServed: [
+    { "@type": "AdministrativeArea", name: "岡山県" },
+    { "@type": "Country", name: "日本" },
+  ],
+  founder: {
+    "@type": "Person",
+    name: SITE.representative.replace(/\s/g, ""),
+    alternateName: SITE.representativeEn,
+  },
+  knowsAbout: [
+    "業務システム開発",
+    "Webシステム開発",
+    "モバイルアプリ開発",
+    "LINEミニアプリ(LIFF)開発",
+    "システムリプレイス",
+    "データ移行",
+    "要件定義",
+    "プロジェクトマネジメント",
+    "AWS",
+  ],
 };
 
 export default function RootLayout({
@@ -64,6 +106,12 @@ export default function RootLayout({
       className={`${montserrat.variable} ${notoSansJP.variable} h-full`}
     >
       <body className="min-h-full">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
         <noscript>
           {/* JS 無効時はフェードイン用の初期非表示を解除 */}
           <style>{`.reveal{opacity:1 !important;transform:none !important;}`}</style>
