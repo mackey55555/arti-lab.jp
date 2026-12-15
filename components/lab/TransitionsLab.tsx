@@ -7,6 +7,7 @@ import PatternSwitcher from "./PatternSwitcher";
 import { PATTERNS, type Pattern } from "./patterns";
 import { startProgressEngine } from "./progress";
 import { createStackRenderer } from "./renderers/stack";
+import { sheetZ } from "./sheets";
 import { viewportHeight } from "./viewport";
 
 // WebGL(three)はクライアントでだけ読み込む。stack のときは読み込まれない
@@ -123,6 +124,9 @@ export default function TransitionsLab({
             }}
             className="lab-sheet"
             data-paper={p.id}
+            // 重なり順は HTML の時点で決めておく。JS(WebGL)の準備を待つと、
+            // 読み込み直後の一瞬だけ後ろの紙(01)が先頭の紙の上に見えてしまう
+            style={{ zIndex: sheetZ(i, papers.length) }}
           >
             <div className="lab-hold">
               <div className="lab-paper">
