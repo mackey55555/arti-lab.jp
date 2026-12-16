@@ -9,8 +9,14 @@ export function watchPaperLayout(
   papers: HTMLElement[],
   onLayout?: (viewportHeight: number) => void,
 ) {
-  const layout = () => {
+  let last = "";
+  const layout = (entries?: unknown) => {
     const vh = viewportHeight();
+    // window の resize(Safari のツールバーの出入りなど)で高さも幅も変わっていなければ何もしない。
+    // 紙の高さの変化は ResizeObserver 側で拾う
+    const key = `${window.innerWidth}x${vh}`;
+    if (entries === "resize" && key === last) return;
+    last = key;
     onLayout?.(vh);
     for (const p of papers) {
       const top = Math.min(0, vh - p.offsetHeight);
@@ -21,14 +27,15 @@ export function watchPaperLayout(
       target.style.setProperty("--lab-origin-y", `${vh / 2 - top}px`);
     }
   };
-  const ro = new ResizeObserver(layout);
+  const ro = new ResizeObserver(() => layout());
   papers.forEach((p) => ro.observe(p));
-  window.addEventListener("resize", layout, { passive: true });
+  const onResize = () => layout("resize");
+  window.addEventListener("resize", onResize, { passive: true });
   layout();
 
   return () => {
     ro.disconnect();
-    window.removeEventListener("resize", layout);
+    window.removeEventListener("resize", onResize);
     for (const p of papers) {
       const target = p.parentElement ?? p;
       target.style.removeProperty("--lab-sticky-top");
