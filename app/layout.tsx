@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import { Montserrat, Noto_Sans_JP } from "next/font/google";
 import { SITE } from "@/lib/site";
 import "./globals.css";
@@ -20,12 +20,6 @@ const notoSansJP = Noto_Sans_JP({
 const title = "Arti｜岡山のシステム開発・アプリ開発 — 要件定義から運用まで";
 const description =
   "岡山の受託開発 Arti。業務システム・Webシステム・モバイルアプリ・LINEミニアプリの開発を、要件定義から設計・開発・データ移行・運用保守まで一貫してお引き受けします。初回のご相談は無料です。";
-
-// ブラウザの枠(iPhone Safari のステータスバー・ツールバーなど)の色。指定がないと Safari は
-// ページ上下の色をスクロール中ずっと読み取って色を合わせ直すため、めくれる演出の負担になる
-export const viewport: Viewport = {
-  themeColor: "#F5F3EC",
-};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
