@@ -147,6 +147,20 @@ export function createCurlRenderer(
   });
 
   const progress = new Map<number, number>();
+  let wasCurling = false;
+
+  // めくれ始める画面1枚ぶん手前で、紙を合成用のレイヤーに載せておく(.is-near → will-change)。
+  // めくれ始めた瞬間に背の高い紙をまとめて描くと、そこで1拍止まるため
+  const nearObserver = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) e.target.parentElement?.classList.toggle("is-near", e.isIntersecting);
+    },
+    { rootMargin: "0px 0px 100% 0px" },
+  );
+  sheets.forEach((s) => {
+    const zone = s.querySelector(":scope > .lab-zone");
+    if (zone) nearObserver.observe(zone);
+  });
   const paperOf = (i: number) => sheets[i].querySelector<HTMLElement>(".lab-paper")!;
 
   /**
@@ -206,6 +220,13 @@ export function createCurlRenderer(
           p = v;
         }
       }
+      // めくれている間は、ヘッダーのすりガラス(backdrop-filter)を止める(lab.css)。
+      // スタイルの再計算をヘッダーだけに留めるため、クラスはヘッダーに付け、変わったときだけ触る
+      const curling = active >= 0;
+      if (curling !== wasCurling) {
+        wasCurling = curling;
+        document.querySelector("header")?.classList.toggle("lab-curling", curling);
+      }
       if (active < 0) {
         stage.setVisible(false);
         return;
@@ -224,6 +245,9 @@ export function createCurlRenderer(
       stage.render();
     },
     destroy() {
+      nearObserver.disconnect();
+      document.querySelector("header")?.classList.remove("lab-curling");
+      sheets.forEach((s) => s.classList.remove("is-near"));
       sheets.forEach((_, i) => {
         const clip = paperOf(i).querySelector<HTMLElement>(".lab-clip")!;
         unclipPaper(paperOf(i));
