@@ -15,7 +15,7 @@ export default function BenchbookPrivacy() {
     <>
       <ProductHeader links={BENCHBOOK_LINKS} />
       <main className="relative z-10">
-        <Prose label="Benchbook" title="プライバシーポリシー" updated="2026年11月19日">
+        <Prose label="Benchbook" title="プライバシーポリシー" updated="2026年12月21日">
           <p>
             Benchbook(以下「本アプリ」)は、バスケットボールの試合の記録をつけるためのアプリです。このページでは、本アプリが扱う情報について説明します。
           </p>
