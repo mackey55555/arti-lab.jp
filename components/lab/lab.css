@@ -155,8 +155,19 @@
 .lab-tear .lab-sheet.is-lifting > .lab-hold > .lab-paper {
   background: none;
 }
-.lab-sheet.is-lifting .lab-content {
+/* C は中身がフェードで消えていくので、区間に入ったら触れないようにする。
+   B はめくれていない部分が本物の紙のまま見えているので、リンクやフォームはそのまま使える
+   (めくれた部分は切り取られているので、そこを押すと下の次の紙に届く) */
+.lab-tear .lab-sheet.is-lifting .lab-content {
   pointer-events: none;
+}
+/* B: 紙の外枠は押せないようにして、めくれた跡(切り取られた部分)を押したら下の次の紙に届くようにする。
+   めくれていない部分(.lab-face)だけ押せる */
+.lab-curl .lab-sheet.is-lifting {
+  pointer-events: none;
+}
+.lab-curl .lab-sheet.is-lifting .lab-face {
+  pointer-events: auto;
 }
 .lab-sheet.is-gone {
   visibility: hidden;
