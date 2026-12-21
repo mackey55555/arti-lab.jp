@@ -27,6 +27,11 @@ const ITEMS: { name: string; body: string; links: ProductLink[] }[] = [
     links: [{ label: "詳しく見る", href: "/products/benchbook", external: false }],
   },
   {
+    name: "ritocco",
+    body: "AIで作ったデザインに、ピンでフィードバックできるレビューツール。Claude や ChatGPT とつながり、コメントを読んで直してもらえる。Webで公開中。",
+    links: [{ label: "ritocco.jp", href: "https://ritocco.jp", external: true }],
+  },
+  {
     name: "TechGuild",
     body: "岡山のエンジニアコミュニティを主宰（メンバー100名以上）。月例の座談会やハッカソンを開催。",
     links: [{ label: "techguild.jp", href: "https://techguild.jp", external: true }],
@@ -52,10 +57,10 @@ export default function Products() {
         as="p"
         className="text-[0.95rem] leading-[1.9] text-sumi/90 sm:text-base"
       >
-        企画からストア公開まで、自分たちのプロダクトも作り、運用しています。
+        企画から公開まで、自分たちのプロダクトも作り、運用しています。
       </Reveal>
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-3 lg:gap-8">
+      <div className="mt-8 grid gap-10 sm:grid-cols-2 sm:gap-x-8">
         {ITEMS.map((item, i) => (
           <Reveal
             key={item.name}
