@@ -32,6 +32,14 @@ const ITEMS: { name: string; body: string; links: ProductLink[] }[] = [
     links: [{ label: "ritocco.jp", href: "https://ritocco.jp", external: true }],
   },
   {
+    name: "ナイショ",
+    body: "回答がほかの参加者に見えない日程調整。全員の回答を見られるのは幹事だけ。登録不要・無料。Webで公開中。",
+    links: [
+      { label: "naisho.arti-lab.jp", href: "https://naisho.arti-lab.jp", external: true },
+      { label: "開発記事（Zenn）", href: "https://zenn.dev/mackey_55/articles/4875282995f082", external: true },
+    ],
+  },
+  {
     name: "TechGuild",
     body: "岡山のエンジニアコミュニティを主宰（メンバー100名以上）。月例の座談会やハッカソンを開催。",
     links: [{ label: "techguild.jp", href: "https://techguild.jp", external: true }],
